@@ -68,6 +68,14 @@ The goal is that the user understands *why* every line exists before it's writte
 
 ---
 
+## Philosophy of Every Change
+
+Before making any change — a line of code, a config value, a file name, a dependency, a default — state the *philosophy* behind it in one sentence. Not what it does. Why it exists as a design choice. What belief about software it encodes.
+
+This applies to the smallest decisions: why this name and not another, why this type, why this default, why this file and not another. Every choice is an opinion. Surface it.
+
+---
+
 ## Bash Commands
 
 After every Bash command, follow it with:
