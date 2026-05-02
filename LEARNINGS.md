@@ -14,3 +14,17 @@
 - pytest-asyncio `asyncio_mode = "auto"`
 - `.gitignore` negation patterns (`!.env.example`)
 - Python package discovery via `__init__.py`
+
+## Step 2 — FastAPI Entry Point
+
+> The `FastAPI()` instance is the application — uvicorn looks for it by name and everything else registers on it.
+> `async def` handlers let the event loop serve other requests while one is waiting on I/O — a habit worth building from day one.
+> Return type annotations on route handlers aren't just documentation; FastAPI uses them to validate responses and generate the OpenAPI schema.
+
+**Technical Topics**
+- FastAPI application factory pattern
+- Uvicorn as an ASGI server
+- `@app.get()` route registration
+- Async handlers and the event loop
+- OpenAPI / Swagger UI auto-generation
+- ASGI vs WSGI
