@@ -23,3 +23,22 @@ The structured format (`feat:`, `fix:`, `BREAKING CHANGE:`) is machine-parseable
 
 **Q8. Why is `--reload` banned in production?**
 It forces single-worker mode, polls the filesystem constantly, and restarts the process immediately on any file change — dropping all in-flight requests with no graceful drain. In production you run multiple Gunicorn + Uvicorn workers behind a load balancer; `--reload` is incompatible with that model. It also adds latency on every startup because it must scan the file tree before accepting connections.
+
+---
+
+# Quiz — Step 3: Configuration Management
+
+**Q1. What is the core problem with calling `os.getenv()` in multiple files?**
+Config is scattered across modules — there's no single place to audit what secrets the app needs or verify they're all present. A missing value returns `None` silently, so the app boots fine and crashes only when the missing value is actually used. Pydantic-settings centralises all config into one typed class and validates every field at startup before the server accepts a single request.
+
+**Q2. What is the difference between fail-fast and fail-eventually in the context of configuration?**
+Fail-fast means the app crashes immediately at startup if config is wrong; fail-eventually means it boots fine and crashes mid-request when the broken config is first touched. `os.getenv("DATABASE_URL")` is fail-eventually — it returns `None` silently and the error surfaces at 2am in production. Pydantic-settings raises a `ValidationError` at import time, making misconfiguration impossible to ship past a deployment pipeline.
+
+**Q3. Why does `database_url` have no default but `redis_url` does?**
+The database is a hard dependency — without it there are no keys, no budgets, no logs, and the gateway is a shell. Redis handles rate limiting and caching, which arrive in later steps, so the app can start and be useful without it. Forcing `database_url` to be explicitly set prevents a broken deploy from silently passing health checks; giving `redis_url` a default keeps early development frictionless.
+
+**Q4. What does `@lru_cache` do on a zero-argument function like `get_settings()`?**
+`lru_cache` caches the return value keyed by the function's arguments — with zero arguments there is only ever one cache key, so the cache holds exactly one entry that is never evicted. `Settings()` is instantiated once on the first call and the same object is returned on every subsequent call for the lifetime of the process. This is singleton behaviour without a Singleton class — no `__instance = None`, no thread locks, one standard library decorator.
+
+**Q5. What is the priority order when pydantic-settings resolves a field value?**
+Environment variables win first, then `.env` file values, then field defaults defined in the `Settings` class. This hierarchy is intentional — `.env` is a local developer convenience and should never override a value an operator explicitly set in the environment. In production there is no `.env` file; values come from the orchestrator, and field defaults are the last resort for optional settings with sensible local values.
