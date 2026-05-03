@@ -28,3 +28,17 @@
 - Async handlers and the event loop
 - OpenAPI / Swagger UI auto-generation
 - ASGI vs WSGI
+
+## Step 3 — Configuration Management
+
+> `pydantic-settings` turns environment variables into a typed, validated Python object — if a required value is missing, the app refuses to start rather than failing later.
+> `@lru_cache` on `get_settings()` ensures the environment is parsed exactly once per process, making config a singleton without global variable ugliness.
+> `.env.example` is committed; `.env` is gitignored — the example is documentation, the actual file is a secret.
+
+**Technical Topics**
+- `pydantic-settings` and `BaseSettings`
+- Environment variable resolution and `.env` files
+- `str | None` union types in Python 3.10+
+- `@lru_cache` as a singleton pattern
+- `model_config` for pydantic-settings behaviour
+- Fail-fast configuration validation at startup
